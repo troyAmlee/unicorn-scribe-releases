@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unicorn Scribe</title>
+<meta name="description" content="Live, offline transcription for calls. Audio never leaves your computer.">
+<link rel="icon" href="icon.png">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --bg-elevated: #141414;
+    --bg-input: #1c1c1c;
+    --border: #2a2a2a;
+    --text: #f5f5f5;
+    --text-dim: #8a8a8a;
+    --accent: #ffee00;
+    --accent-warm: #ffd400;
+    --danger: #ff3b30;
+    --radius: 8px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --mono: "SF Mono", Menlo, Consolas, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 48px 16px 64px; }
+
+  .brand {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    display: flex; gap: 0.4rem; align-items: center;
+  }
+  .brand-unicorn { color: var(--accent); }
+  .brand-divider { color: var(--text-dim); font-weight: 300; }
+
+  .lede { margin: 28px 0 8px; font-size: 1.6rem; line-height: 1.25; font-weight: 600; text-wrap: balance; }
+  .sub { margin: 0 0 32px; color: var(--text-dim); }
+
+  .card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+  .for { margin: 0 0 14px; font-size: 0.85rem; color: var(--text-dim); }
+  .for strong { color: var(--text); font-weight: 600; }
+
+  .btn {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-input);
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 500;
+    transition: border-color 0.12s ease, background 0.12s ease;
+  }
+  .btn + .btn { margin-top: 10px; }
+  .btn:hover { border-color: var(--text-dim); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 650; }
+  .btn-primary:hover { background: #fff44f; border-color: #fff44f; }
+  .btn .meta { font-family: var(--mono); font-size: 0.75rem; opacity: 0.7; white-space: nowrap; }
+  .btn .label small { display: block; font-weight: 400; font-size: 0.8rem; opacity: 0.75; }
+
+  .hint { margin: 12px 0 0; font-size: 0.85rem; color: var(--text-dim); }
+
+  h2 { margin: 40px 0 12px; font-size: 1rem; font-weight: 600; }
+  ol, ul { margin: 0; padding-left: 1.3rem; }
+  li + li { margin-top: 6px; }
+  p { margin: 0 0 12px; }
+  code {
+    font-family: var(--mono); font-size: 0.85em;
+    background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 4px; padding: 1px 5px;
+    overflow-wrap: anywhere;
+  }
+  a { color: var(--accent); }
+  .muted { color: var(--text-dim); }
+  .small { font-size: 0.85rem; }
+
+  details {
+    margin-top: 16px;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+  summary { cursor: pointer; color: var(--text-dim); font-size: 0.9rem; }
+  summary:hover { color: var(--text); }
+  details[open] summary { margin-bottom: 12px; }
+
+  .error {
+    padding: 12px 14px;
+    border: 1px solid var(--danger);
+    border-radius: var(--radius);
+    background: rgba(255, 59, 48, 0.08);
+    font-size: 0.9rem;
+  }
+  .skeleton { height: 52px; border-radius: var(--radius); background: var(--bg-input); }
+
+  footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 0.8rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1 class="brand">
+    <span class="brand-unicorn">UNICORN</span>
+    <span class="brand-divider">/</span>
+    <span>SCRIBE</span>
+  </h1>
+
+  <p class="lede">Live transcription for calls, entirely on your computer.</p>
+  <p class="sub">Transcribes your mic and whatever's playing through your speakers, like a Signal call, in real time. No account and no cloud. Audio never leaves the machine.</p>
+
+  <section class="card" aria-live="polite">
+    <div id="download"><div class="skeleton"></div></div>
+    <details id="others">
+      <summary>Other platforms and versions</summary>
+      <div id="all"></div>
+    </details>
+  </section>
+
+  <section id="steps" hidden>
+    <h2>Installing</h2>
+    <div id="steps-body"></div>
+  </section>
+
+  <h2>After it opens</h2>
+  <ol>
+    <li>Press <strong>Start recording</strong>. It listens to your microphone and your computer's audio output at the same time, so both sides of a call are captured.</li>
+    <li>Text appears every few seconds, labeled by source.</li>
+    <li>Press <strong>Stop</strong>, then <strong>Copy plain</strong> or <strong>Copy markdown</strong>.</li>
+    <li>For better accuracy, choose a larger model in Settings. It downloads once from Hugging Face.</li>
+  </ol>
+  <p class="muted small" style="margin-top:12px">Updates install from inside the app: when there's a new version, a yellow bar at the top offers to install it.</p>
+
+  <h2>Privacy</h2>
+  <p class="muted small">Transcription runs locally with whisper.cpp. The app connects to the internet only to download a speech model (when you pick one) and to check this page's releases for updates on launch. No audio or text is ever sent anywhere. If you're publishing or sharing a transcript, get consent from everyone on the call.</p>
+
+  <footer>
+    <span id="version-line">Unicorn Scribe</span> · <a href="https://github.com/troyAmlee/unicorn-scribe-releases/releases">All releases</a>
+  </footer>
+</main>
+
+<script>
+(() => {
+  const REPO = "troyAmlee/unicorn-scribe-releases";
+  const RELEASES_URL = `https://github.com/${REPO}/releases`;
+
+  // Matchers are on the asset names CI produces (spaces become dots on upload).
+  // Order here is the order of the "other platforms" list.
+  const BUILDS = [
+    { id: "win-gpu", os: "windows", label: "Windows · NVIDIA GPU", note: "Best accuracy. Needs NVIDIA driver 580 or newer.", match: /x64-setup-cuda\.exe$/ },
+    { id: "win-cpu", os: "windows", label: "Windows", note: "Works on any PC. Use this if you don't have an NVIDIA card.", match: /x64-setup\.exe$/ },
+    { id: "mac", os: "mac", label: "macOS · Apple Silicon", note: "M1 or newer, macOS 13+.", match: /\.dmg$/ },
+    { id: "linux", os: "linux", label: "Linux · AppImage", note: "x86_64.", match: /\.AppImage$/ },
+  ];
+
+  const STEPS = {
+    windows: `
+      <ol>
+        <li>Open the downloaded <code>.exe</code>.</li>
+        <li>Windows shows a blue <strong>"Windows protected your PC"</strong> screen because the app isn't from a paid-for publisher certificate. Click <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+        <li>The installer runs and opens Unicorn Scribe from the Start menu.</li>
+      </ol>`,
+    mac: `
+      <ol>
+        <li>Open the <code>.dmg</code> and drag Unicorn Scribe into Applications.</li>
+        <li>Open it once. macOS will refuse because the app isn't notarized by Apple.</li>
+        <li>Go to <strong>System Settings → Privacy &amp; Security</strong>, scroll down, and click <strong>Open Anyway</strong> next to Unicorn Scribe.</li>
+        <li>When you first record, allow <strong>Microphone</strong> and <strong>Screen Recording</strong>. Screen Recording is how macOS lets apps hear system audio; no video is captured.</li>
+      </ol>`,
+    linux: `
+      <ol>
+        <li>Make it executable: <code>chmod +x Unicorn.Scribe_*.AppImage</code></li>
+        <li>Run it: <code>./Unicorn.Scribe_*.AppImage</code></li>
+        <li>On Ubuntu 22.04 and later, if it won't start, install FUSE 2: <code>sudo apt install libfuse2</code> (on 24.04: <code>libfuse2t64</code>).</li>
+      </ol>`,
+  };
+
+  function detectOs() {
+    const p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+    const ua = navigator.userAgent;
+    if (/android|iphone|ipad/i.test(ua)) return "mobile";
+    if (/win/i.test(p) || /windows/i.test(ua)) return "windows";
+    if (/mac/i.test(p) || /mac os x/i.test(ua)) return "mac";
+    if (/linux|x11/i.test(p) || /linux/i.test(ua)) return "linux";
+    return null;
+  }
+
+  // The GPU renderer string is the only hint a browser gives about the
+  // graphics card. Browsers may mask it, so "unknown" is a normal outcome.
+  function detectGpu() {
+    try {
+      const gl = document.createElement("canvas").getContext("webgl");
+      if (!gl) return "unknown";
+      const ext = gl.getExtension("WEBGL_debug_renderer_info");
+      const r = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+      if (/nvidia|geforce|quadro|rtx/i.test(r)) return "nvidia";
+      if (/amd|radeon|intel|apple/i.test(r)) return "other";
+      return "unknown";
+    } catch { return "unknown"; }
+  }
+
+  const mb = (bytes) => `${Math.round(bytes / 1048576)} MB`;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  function button(build, asset, primary) {
+    return `<a class="btn${primary ? " btn-primary" : ""}" href="${esc(asset.browser_download_url)}" data-os="${build.os}">
+      <span class="label">Download for ${esc(build.label)}<small>${esc(build.note)}</small></span>
+      <span class="meta">${mb(asset.size)}</span>
+    </a>`;
+  }
+
+  function showSteps(os) {
+    if (!STEPS[os]) return;
+    document.getElementById("steps-body").innerHTML = STEPS[os];
+    document.getElementById("steps").hidden = false;
+  }
+
+  function render(release) {
+    const found = BUILDS
+      .map((b) => ({ build: b, asset: release.assets.find((a) => b.match.test(a.name)) }))
+      .filter((x) => x.asset);
+    const byId = Object.fromEntries(found.map((x) => [x.build.id, x]));
+
+    const os = detectOs();
+    const gpu = os === "windows" ? detectGpu() : null;
+
+    let primary = [];
+    let forLine = "";
+    if (os === "windows") {
+      if (gpu === "nvidia") {
+        primary = [["win-gpu", true]];
+        forLine = "Detected <strong>Windows with an NVIDIA graphics card</strong>.";
+      } else if (gpu === "other") {
+        primary = [["win-cpu", true]];
+        forLine = "Detected <strong>Windows</strong>, no NVIDIA graphics card.";
+      } else {
+        primary = [["win-gpu", true], ["win-cpu", false]];
+        forLine = "Detected <strong>Windows</strong>. Most video-editing PCs have an NVIDIA card; if you're not sure, the regular version works everywhere.";
+      }
+    } else if (os === "mac") {
+      primary = [["mac", true]];
+      forLine = "Detected <strong>macOS</strong>.";
+    } else if (os === "linux") {
+      primary = [["linux", true]];
+      forLine = "Detected <strong>Linux</strong>.";
+    } else if (os === "mobile") {
+      forLine = "Unicorn Scribe is a desktop app. Open this page on your Windows, Mac, or Linux computer.";
+    } else {
+      forLine = "Choose your platform:";
+    }
+
+    primary = primary.filter(([id]) => byId[id]);
+    const shownIds = new Set(primary.map(([id]) => id));
+
+    const dl = document.getElementById("download");
+    dl.innerHTML = `<p class="for">${forLine} Version ${esc(release.tag_name)}.</p>` +
+      primary.map(([id, isPrimary]) => button(byId[id].build, byId[id].asset, isPrimary)).join("");
+
+    const rest = found.filter((x) => !shownIds.has(x.build.id));
+    document.getElementById("all").innerHTML =
+      rest.map((x) => button(x.build, x.asset, false)).join("") +
+      `<p class="hint">Also on <a href="${RELEASES_URL}">GitHub Releases</a>.</p>`;
+
+    if (primary.length === 0) {
+      // Nothing to recommend (unknown OS, phone, or missing asset): open the list.
+      document.getElementById("others").open = true;
+    } else {
+      showSteps(os);
+    }
+
+    // If someone grabs a different platform's file, show that platform's steps.
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest && e.target.closest("a.btn[data-os]");
+      if (a) showSteps(a.dataset.os);
+    });
+
+    document.getElementById("version-line").textContent = `Unicorn Scribe ${release.tag_name}`;
+  }
+
+  function fail(message) {
+    document.getElementById("download").innerHTML =
+      `<div class="error">${message} Downloads are also listed on <a href="${RELEASES_URL}">GitHub Releases</a>.</div>`;
+    document.getElementById("others").hidden = true;
+  }
+
+  // Unauthenticated GitHub API: 60 requests/hour per IP, plenty for a team.
+  fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: { Accept: "application/vnd.github+json" } })
+    .then((r) => {
+      if (r.status === 404) throw new Error("none");
+      if (!r.ok) throw new Error(String(r.status));
+      return r.json();
+    })
+    .then(render)
+    .catch((err) => fail(err.message === "none"
+      ? "No version has been published yet. Check back soon."
+      : "Couldn't load the latest version."));
+})();
+</script>
+</body>
+</html>
