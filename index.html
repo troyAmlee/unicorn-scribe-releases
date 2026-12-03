@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unicorn Scribe</title>
-<meta name="description" content="Live, offline transcription for calls. Audio never leaves your computer.">
+<meta name="description" content="Local call transcription with editable transcripts, audio playback, and optional speaker labels.">
 <link rel="icon" href="icon.png">
 <style>
   :root {
@@ -120,7 +120,7 @@
   </h1>
 
   <p class="lede">Live transcription for calls, entirely on your computer.</p>
-  <p class="sub">Transcribes your mic and whatever's playing through your speakers, like a Signal call, in real time. No account and no cloud. Audio never leaves the machine.</p>
+  <p class="sub">Transcribes your mic and whatever's playing through your speakers, like a Signal call, in real time. Recognition and speaker processing run on your computer.</p>
 
   <section class="card" aria-live="polite">
     <div id="download"><div class="skeleton"></div></div>
@@ -137,15 +137,26 @@
 
   <h2>After it opens</h2>
   <ol>
-    <li>Press <strong>Start recording</strong>. It listens to your microphone and your computer's audio output at the same time, so both sides of a call are captured.</li>
-    <li>Text appears every few seconds, labeled by source.</li>
-    <li>Press <strong>Stop</strong>, then <strong>Copy plain</strong> or <strong>Copy markdown</strong>.</li>
-    <li>For better accuracy, choose a larger model in Settings. It downloads once from Hugging Face.</li>
+    <li>Enable <strong>Save audio</strong> if you want playback or speaker separation, then press <strong>Start recording</strong>. It listens to your microphone and your computer's audio output.</li>
+    <li>Text appears every few seconds. Click anywhere in completed transcript text to correct it; changes autosave and support undo/redo.</li>
+    <li>Press <strong>Stop</strong>. Reopen recordings from <strong>Sessions</strong>, click timestamps to play saved audio, or copy/export your transcript.</li>
+    <li>Choose a model in <strong>Settings</strong>. Turbo is available for GPU builds. An optional accuracy pass lets you review new wording and word timings before applying them.</li>
+    <li>Use <strong>Set up automatic speakers</strong> for the one-time speaker-model download (about 47 MB). Keep <strong>Save audio</strong> and <strong>Separate speakers after Stop</strong> enabled. Review and confirm suggested names.</li>
   </ol>
   <p class="muted small" style="margin-top:12px">Updates install from inside the app: when there's a new version, a yellow bar at the top offers to install it.</p>
 
+  <h2>What's new in 0.5.5</h2>
+  <ul>
+    <li>Saved transcripts, optional synchronized audio, direct editing, and playback controls.</li>
+    <li>Offline speaker labels with renaming, merging, and tentative naming cues from introductions and meeting handoffs.</li>
+    <li>Less fragmented automatic voice grouping and a remembered call-speaker count for processing after Stop and on reruns. Very brief uncertain voices stay unassigned while their text is kept.</li>
+    <li>Accuracy previews, word highlighting, speech detection, vocabulary hints, and a compact tabbed layout.</li>
+    <li>Fixes for repeated refinement panels and the black-screen crash while editing a speaker name.</li>
+  </ul>
+  <p class="muted small" style="margin-top:12px">Speaker labels and name suggestions are estimates. Set <strong>Call speakers</strong> and choose <strong>Save count</strong> when you know how many people actually speak in the call audio; exclude silent attendees and adjust it for each meeting, or clear and save to estimate automatically. Review and merge duplicate saved labels after regrouping. Naming uses local conversation cues; confirm names before sharing a transcript.</p>
+
   <h2>Privacy</h2>
-  <p class="muted small">Transcription runs locally with whisper.cpp. The app connects to the internet only to download a speech model (when you pick one) and to check this page's releases for updates on launch. No audio or text is ever sent anywhere. If you're publishing or sharing a transcript, get consent from everyone on the call.</p>
+  <p class="muted small">Recognition runs locally with whisper.cpp and speaker processing with Sherpa-onnx. The app does not upload audio or transcripts. Network requests download models from Hugging Face or the Sherpa project's GitHub releases when requested, and check GitHub for app updates on launch. If you choose a cloud-synced sessions folder, that separate sync service can upload your saved files. If you're publishing or sharing a transcript, get consent from everyone on the call.</p>
 
   <footer>
     <span id="version-line">Unicorn Scribe</span> · <a href="https://github.com/troyAmlee/unicorn-scribe-releases/releases">All releases</a>
