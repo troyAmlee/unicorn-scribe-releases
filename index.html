@@ -145,7 +145,15 @@
   </ol>
   <p class="muted small" style="margin-top:12px">Updates install from inside the app: when there's a new version, a yellow bar at the top offers to install it.</p>
 
-  <h2>What's new in 0.5.5</h2>
+  <h2>What's new in 0.5.6</h2>
+  <ul>
+    <li>Fixes crashes on Windows. The 0.5.5 GPU version crashed on every NVIDIA card except the RTX 40-series, and both Windows versions needed a processor with AVX-512, which many PCs do not have.</li>
+    <li>The GPU version now runs on RTX 20-series cards and newer, and on the GTX 16-series. Older NVIDIA cards use the regular version, and this page offers them that one.</li>
+    <li>Windows installers bring their own copy of Microsoft's Visual C++ runtime, so the app no longer depends on the one a PC has.</li>
+    <li>Every run writes a log file and records a crash in it. <strong>Settings → Open logs folder</strong> shows where; send the newest file when reporting a problem.</li>
+  </ul>
+
+  <h2>New in 0.5.5</h2>
   <ul>
     <li>Saved transcripts, optional synchronized audio, direct editing, and playback controls.</li>
     <li>Offline speaker labels with renaming, merging, and tentative naming cues from introductions and meeting handoffs.</li>
@@ -171,8 +179,8 @@
   // Matchers are on the asset names CI produces (spaces become dots on upload).
   // Order here is the order of the "other platforms" list.
   const BUILDS = [
-    { id: "win-gpu", os: "windows", label: "Windows · NVIDIA GPU", note: "Best accuracy. Needs NVIDIA driver 580 or newer.", match: /x64-setup-cuda\.exe$/ },
-    { id: "win-cpu", os: "windows", label: "Windows", note: "Works on any PC. Use this if you don't have an NVIDIA card.", match: /x64-setup\.exe$/ },
+    { id: "win-gpu", os: "windows", label: "Windows · NVIDIA GPU", note: "Best accuracy. For RTX 20-series and newer, or GTX 16-series. Needs NVIDIA driver 580 or newer.", match: /x64-setup-cuda\.exe$/ },
+    { id: "win-cpu", os: "windows", label: "Windows", note: "Works on any PC. Use this if you don't have an NVIDIA card, or have an older one.", match: /x64-setup\.exe$/ },
     { id: "mac", os: "mac", label: "macOS · Apple Silicon", note: "M1 or newer, macOS 13+.", match: /\.dmg$/ },
     { id: "linux", os: "linux", label: "Linux · AppImage", note: "x86_64.", match: /\.AppImage$/ },
   ];
@@ -217,10 +225,29 @@
       if (!gl) return "unknown";
       const ext = gl.getExtension("WEBGL_debug_renderer_info");
       const r = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
-      if (/nvidia|geforce|quadro|rtx/i.test(r)) return "nvidia";
-      if (/amd|radeon|intel|apple/i.test(r)) return "other";
-      return "unknown";
+      return classifyRenderer(String(r));
     } catch { return "unknown"; }
+  }
+
+  // The GPU version is built with CUDA 13. That covers RTX 20-series cards and
+  // newer plus the GTX 16-series, and cannot run on anything older.
+  //   "supported"  an NVIDIA card it runs on
+  //   "old"        an NVIDIA card that predates those
+  //   "nvidia"     NVIDIA, but the model is hidden or not one we can place
+  //   "other"      Intel, AMD or Apple graphics
+  //   "unknown"    nothing recognisable
+  function classifyRenderer(r) {
+    if (/nvidia|geforce|quadro|rtx/i.test(r)) {
+      // Firefox names a stand-in instead of the real card: it says "GeForce
+      // GTX 980, or similar" for a GTX 960 and for an RTX 5090 alike.
+      if (/or similar/i.test(r)) return "nvidia";
+      if (/\bRTX\b/i.test(r) || /\bGTX\s*16\d0\b/i.test(r)) return "supported";
+      if (/\b(?:GTX|GTS|GT|TITAN)\b/i.test(r) || /\bGeForce\s+\d/i.test(r) ||
+          /\bMX\s?[123]\d0\b/i.test(r) || /\bQuadro\s+(?!T\d)/i.test(r)) return "old";
+      return "nvidia";
+    }
+    if (/amd|radeon|intel|apple/i.test(r)) return "other";
+    return "unknown";
   }
 
   const mb = (bytes) => `${Math.round(bytes / 1048576)} MB`;
@@ -251,12 +278,21 @@
     let primary = [];
     let forLine = "";
     if (os === "windows") {
-      if (gpu === "nvidia") {
+      const needs = "The GPU version needs an RTX 20-series or newer, or a GTX 16-series";
+      if (gpu === "supported") {
         primary = [["win-gpu", true]];
         forLine = "Detected <strong>Windows with an NVIDIA graphics card</strong>.";
-      } else if (gpu === "other") {
+      } else if (gpu === "old") {
         primary = [["win-cpu", true]];
-        forLine = "Detected <strong>Windows</strong>, no NVIDIA graphics card.";
+        forLine = `Detected <strong>Windows with an older NVIDIA graphics card</strong>. ${needs}, so this is the regular one.`;
+      } else if (gpu === "nvidia") {
+        primary = [["win-gpu", true], ["win-cpu", false]];
+        forLine = `Detected <strong>Windows with an NVIDIA graphics card</strong>, but not which one. ${needs}; with an older card, use the regular version.`;
+      } else if (gpu === "other") {
+        // Not proof there is no NVIDIA card: a laptop that has one beside its
+        // built-in graphics usually runs the browser on the built-in chip.
+        primary = [["win-cpu", true], ["win-gpu", false]];
+        forLine = "Detected <strong>Windows</strong>. Your browser reports no NVIDIA graphics card, but laptops that have one often report their built-in graphics instead. If yours has an RTX 20-series or newer, or a GTX 16-series, use the GPU version.";
       } else {
         primary = [["win-gpu", true], ["win-cpu", false]];
         forLine = "Detected <strong>Windows</strong>. Most video-editing PCs have an NVIDIA card; if you're not sure, the regular version works everywhere.";

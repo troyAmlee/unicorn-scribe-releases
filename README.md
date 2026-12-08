@@ -8,10 +8,17 @@ editable text, synchronized playback, and optional speaker labels.
 This repository only hosts installers and the download page. Installed copies
 of the app check this repository's latest release for updates.
 
-Version 0.5.5 includes direct transcript editing with autosave and undo/redo, an
+Version 0.5.6 fixes crashes on Windows. The 0.5.5 GPU installer crashed on
+every NVIDIA card except the RTX 40-series, and both Windows installers needed
+a processor with AVX-512. The GPU installer now runs on RTX 20-series cards and
+newer and on the GTX 16-series; older NVIDIA cards use the regular installer.
+Windows installers also bring their own Visual C++ runtime, and every run
+writes a log file that records crashes (**Settings → Open logs folder**).
+
+Version 0.5.5 added direct transcript editing with autosave and undo/redo, an
 accuracy pass with reviewed changes and word timing, automatic speaker
 separation after Stop, and tentative name suggestions from meeting cues. It
-also fixes duplicate refinement panels and a crash when deleting characters
+also fixed duplicate refinement panels and a crash when deleting characters
 from a speaker name.
 
 For playback or speaker separation, enable **Save audio** before recording.
